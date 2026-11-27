@@ -81,6 +81,22 @@ class PrepareTests(unittest.TestCase):
         self.source = self.base / 'input.pgn'
         self.out = self.base / 'dataset'
 
+    def test_rated_archive_swiss_events_and_explicit_casual(self):
+        swiss = 'Rapid swiss https://lichess.org/swiss/demo1234'
+        raw = pgn(event=swiss) + pgn(event=swiss, extra={'Rated': 'false'}) + pgn(event='Casual Blitz game')
+        self.source.write_text(raw)
+        with self.assertRaisesRegex(ValueError, 'no usable positions'):
+            prepare(self.source, self.out)
+        first = prepare(self.source, self.out, assume_rated=True)
+        self.assertEqual((first['games_kept'], first['skipped']), (1, {'not_rated': 2}))
+        archive = _Response(zstd.ZstdCompressor().compress(raw.encode()))
+        with patch.object(fetch, '_open_url', return_value=archive):
+            fetched = self.base / 'official-sample.pgn.zst'
+            fetch.fetch('2026-10', 3, fetched)
+        second = prepare(fetched, self.base / 'verified-source')
+        self.assertEqual((second['games_kept'], second['skipped']), (1, {'not_rated': 2}))
+        self.assertTrue(second['sources'][0]['fetch_sha256_verified'])
+
     def test_timeout_postmove_clocks_and_variations(self):
         moves = '1. e4 { [%clk 0:02:59.5] } (1. d4 { [%clk 9:00:00] } d5) e5 { [%clk 0:02:58] } 2. Nf3 Nc6'
         self.source.write_text(pgn(moves=moves, result='1/2-1/2', termination='Time forfeit'), encoding='utf-8')
