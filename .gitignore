@@ -1,0 +1,16 @@
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+data/
+runs/
+artifacts/
+*.pgn.zst
+*.pt
+*.ckpt
+*.key
+*.pem
