@@ -191,6 +191,12 @@ def _decode(raw, settings):
     rows = []
     cached = None
     for ply, move in enumerate(game.moves):
+        # SAN can be legal after an automatic draw. Do not train a played
+        # action there, nor let later top-k reanalysis abort on such records.
+        # A fifth identical position needs >=16 reversible plies (no nulls).
+        if (board.is_insufficient_material() or board.halfmove_clock >= 150 or
+                (board.halfmove_clock >= 16 and board.is_fivefold_repetition())):
+            return None, 'moves_after_automatic_draw', []
         mover = board.turn
         take = ply in selected
         if take:

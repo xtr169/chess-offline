@@ -183,6 +183,15 @@ class PrepareTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             prepare(self.source, self.out)
 
+    def test_moves_after_automatic_draw_are_not_training_actions(self):
+        dead = pgn(moves='1. Kb2 Kg7', extra={'SetUp': '1', 'FEN': '7k/8/8/8/8/8/8/K7 w - - 0 1'})
+        cycles = ' '.join(f'{2*i+1}. Nf3 Nf6 {2*i+2}. Ng1 Ng8' for i in range(4))
+        repeated = pgn(moves=cycles + ' 9. e4')
+        self.source.write_text(pgn() + dead + repeated)
+        manifest = prepare(self.source, self.out, per_game=1)
+        self.assertEqual(manifest['games_kept'], 1)
+        self.assertEqual(manifest['skipped'], {'moves_after_automatic_draw': 2})
+
     def test_truncated_frame_does_not_publish_good_prefix(self):
         source = self.base / 'truncated.zst'
         source.write_bytes(zstd.ZstdCompressor(write_checksum=True).compress(pgn().encode())[:-1])
