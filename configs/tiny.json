@@ -1,0 +1,6 @@
+{
+  "d": 32,
+  "layers": 1,
+  "heads": 4,
+  "dropout": 0.1
+}
