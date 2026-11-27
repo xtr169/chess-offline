@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chess-offline"
+version = "0.1.0"
+description = "Train an offline chess transformer from recorded games, without engine scores or self-play."
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24,<3", "python-chess==1.999", "zstandard>=0.22,<1", "torch>=2.5,<3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+log = ["tensorboard>=2.15,<3"]
+
+[tool.setuptools.packages.find]
+include = ["offchess*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
