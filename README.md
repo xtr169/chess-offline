@@ -74,3 +74,5 @@ python -m offchess.train bc --data data/sample-v1 --out runs/pro-pilot --resume 
 `--amp auto` 在支持的 CUDA 设备上用 BF16，否则为 FP32。合成 probe 不含 I/O、规则和重标注，正式吞吐看训练日志的 `positions_per_second`（含读分片/训练中重标注，不含存盘与评测）、`lr`、CUDA 显存峰值。每段 checkpoint 包含模型、训练配置、优化器、随机状态、分片读取位置、数据 manifest 哈希和父 checkpoint 身份；TD 还包含 EMA。续训必须使用相同分片；已给后续阶段当老师的 BC/TD 不要原地改，可以从旧 checkpoint 恢复到新 `--out`。数据、权重、虚拟环境均不进 Git，只加载可信的本地文件。
 
 更多：[本次 512 盘实测结果](docs/smoke-2026-10.md) · [实验与棋力验收](docs/experiment.md) · [整月资源估算](docs/resource-plan.md) · [样本/模型接口](docs/contract.md)。
+
+本地仓库不要求任何远程。需要搬运代码时在本仓库执行 `mkdir -p artifacts && git bundle create artifacts/chess-offline.bundle --all`，复制该文件到服务器后 `git clone /path/chess-offline.bundle chess-offline`。bundle 不含未跟踪的实战样本或训练产物，请在服务器按固定月份重新取样或单独迁移数据与 checkpoint。
