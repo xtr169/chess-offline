@@ -24,6 +24,7 @@ import math
 import os
 import random
 import tempfile
+import time
 from contextlib import ExitStack, contextmanager
 from dataclasses import asdict
 from itertools import islice
@@ -472,7 +473,15 @@ def _train(args, device, amp):
         log('start', step, resumed_from=str(resume) if resume else None, **run)
         if rng is not None:
             _restore(rng, device)
+        is_cuda = torch.device(device).type == 'cuda'
+        positions_since_log = 0
+        train_seconds = 0.0
+        segment_start = None
         while step < args.steps:
+            if segment_start is None:
+                if is_cuda:
+                    torch.cuda.synchronize(device)
+                segment_start = time.perf_counter()
             batch, cursor = next(stream)
             if args.mode in ('td', 'awr'):
                 count = len(batch['a'])
@@ -495,17 +504,31 @@ def _train(args, device, amp):
             step += 1
             last_update_epoch = cursor.epoch
             final = step == args.steps
-            if step == 1 or final or step % args.log_every == 0:
+            positions_since_log += len(batch['a'])
+            log_due = step == 1 or final or step % args.log_every == 0
+            eval_due = args.eval_steps and (final or (args.eval_every and step % args.eval_every == 0))
+            save_due = final or step % args.save_every == 0
+            if log_due or eval_due or save_due:
+                if is_cuda:
+                    torch.cuda.synchronize(device)
+                train_seconds += time.perf_counter() - segment_start
+                segment_start = None
+            if log_due:
                 log('train', step, stage=args.mode, loss=loss.item(), grad_norm=float(norm),
-                    positions=len(batch['a']), skipped_untrusted_since_log=skipped, cursor=asdict(cursor))
-                skipped = 0
-            if args.eval_steps and (final or (args.eval_every and step % args.eval_every == 0)):
+                    positions=len(batch['a']), skipped_untrusted_since_log=skipped, cursor=asdict(cursor),
+                    positions_since_log=positions_since_log, train_wall_seconds_since_log=train_seconds,
+                    positions_per_second=positions_since_log / train_seconds, lr=float(optimizer.param_groups[0]['lr']),
+                    **({'cuda_peak_allocated_bytes': torch.cuda.max_memory_allocated(device),
+                        'cuda_reserved_bytes': torch.cuda.memory_reserved(device)} if is_cuda else {}))
+                skipped = positions_since_log = 0
+                train_seconds = 0.0
+            if eval_due:
                 if data.splits['val']:
                     log('eval', step, stage=args.mode, **evaluate(online, data, 'val', batch_size=settings['batch_size'],
                         steps=args.eval_steps, device=device, amp=amp, target_elo=settings.get('target_elo')))
                 else:
                     log('eval_skipped', step, split='val', reason='empty validation split')
-            if final or step % args.save_every == 0:
+            if save_due:
                 atomic_save(destination, {**run, 'step': step, 'cursor': asdict(cursor), 'model': online.state_dict(),
                                           'optimizer': optimizer.state_dict(), 'ema': ema.state_dict() if ema is not None else None,
                                           'rng': _rng(device)})
