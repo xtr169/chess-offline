@@ -77,3 +77,5 @@ python -m offchess.train bc --data data/sample-v1 --out runs/pro-pilot --resume 
 更多：[本次 512 盘实测结果](docs/smoke-2026-10.md) · [实验与棋力验收](docs/experiment.md) · [整月资源估算](docs/resource-plan.md) · [样本/模型接口](docs/contract.md) · [不中断训练的 3,000 万 → 8,000 万盘独立增量预处理](docs/production-suffix-2026-10.md)。
 
 本地仓库不要求任何远程。需要搬运代码时在本仓库执行 `mkdir -p artifacts && git bundle create artifacts/chess-offline.bundle --all`，复制该文件到服务器后 `git clone /path/chess-offline.bundle chess-offline`。bundle 不含未跟踪的实战样本或训练产物，请在服务器按固定月份重新取样或单独迁移数据与 checkpoint。
+
+For the production October 30M → 80M automatic BC handover, see [the boundary and recovery notes](docs/production-auto80-2026-10.md). This is a one-shot execution job, not a change to the original dataset or learning-rate schedule.
