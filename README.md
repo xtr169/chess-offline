@@ -4,11 +4,12 @@
 
 ## 安装
 
-在仓库根目录运行，建议 Python 3.10+ 和独立虚拟环境。服务器上先装支持实际 GPU 架构的 PyTorch（Blackwell 特别注意 CUDA wheel 与驱动），再安装本项目；不要把本地 CPU wheel 拷到 GPU 实例。
+在仓库根目录运行，建议使用独立虚拟环境。**单张 RTX PRO 6000 Blackwell 96 GB 的推荐实例镜像：PyTorch 2.8.0 + CUDA 12.8（cu128），Python 3.11 或 3.12**。若镜像已经配好 CUDA 版 PyTorch，不用重装；自己建环境时，可先用 `python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128` 安装官方 GPU wheel。`nvidia-smi` 显示驱动支持的最高 CUDA 版本，`torch.version.cuda` 才是 PyTorch 的构建版本；不要把本地 CPU wheel 拷到 GPU 实例。
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-# 服务器在此先装好相应的 CUDA PyTorch
+# 预装了 cu128 的实例直接激活镜像自带的 Python 环境；下面这行只用于新建环境：
+# python3 -m venv .venv && source .venv/bin/activate
+# 新建的环境先装上述 CUDA 版 PyTorch；仅本地 CPU 测试可跳过这一步。
 python -m pip install -e '.[dev,log]'
 python -m pytest -q
 ```
@@ -27,7 +28,7 @@ python -m offchess.prepare --input data/raw/sample512.pgn.zst --out data/sample-
 
 `fetch` 只读取凑够 N 盘所需的压缩前缀，写小文件及包含固定月、URL 和 SHA-256 的 `.provenance.json`；不是整月下载器。`prepare` 每盘分段随机取至多四个局面，按对局标识而非局面做约 8:1:1 划分，记录过滤统计和来源；每条记录内 `s` 和 `sn` 仍然是相邻的。`--assume-rated` 用于**已知为 rated** 的整库（锦标赛的 Event 不一定写 Rated）；官方 fetch 样本自动识别。五十步/重复可申诉和棋由实战记录反映，在候选推演中仅自动终局直接给分。仅作离线格式检查可用 `examples/mini.pgn`；它太小，不适合算指标。
 
-目前预处理是 `python-chess` + 有界进程池，支持直接读 `.zst`；受限容器没有 POSIX 信号量时会警告并回退线程，是否为真多进程记录在 manifest 的 `worker_backend`。**未用十亿局面做压测**。基线为 `configs/pro6000.json`（12 层，宽 448，8 头，29,430,824 参数）；`configs/tiny.json` 仅 34,152 参数，用来验证流程，不用来估正式棋力。
+目前预处理是 `python-chess` + 有界进程池，支持直接读 `.zst`；受限容器没有 POSIX 信号量时会警告并回退线程，是否为真多进程记录在 manifest 的 `worker_backend`。**未用十亿局面做压测**。**96 GB Blackwell 首训配置为 `configs/pro6000-100m.json`（14 层，宽 768，12 头，100,066,472 参数）。** 原基线 `configs/pro6000.json`（29,430,824 参数）保留作对照。`configs/tiny.json` 仅 34,152 参数，用来验证流程，不用来估正式棋力。
 
 ## 训练与验证
 
@@ -62,10 +63,10 @@ $P infer   --checkpoint runs/distill --moves 'e2e4 e7e5' --device cpu
 
 ```bash
 nvidia-smi
-python -m offchess.probe --device cuda --config configs/pro6000.json --batch-size 32 --warmup 2 --steps 10
+python -m offchess.probe --device cuda --config configs/pro6000-100m.json --batch-size 32 --warmup 2 --steps 10
 # 用真实分片先做一段短试训，不要直接投整月。下列值是起点，不是对显存/吞吐的承诺：
 python -m offchess.train bc --data data/sample-v1 --out runs/pro-pilot \
-    --config configs/pro6000.json --device cuda --amp auto --batch-size 32 \
+    --config configs/pro6000-100m.json --device cuda --amp bf16 --batch-size 32 \
     --steps 100 --save-every 25 --eval-every 50 --tensorboard
 # 只在数据、预算、路径确认后扩大；续训时 --steps 是新的累计目标，不能换数据集：
 python -m offchess.train bc --data data/sample-v1 --out runs/pro-pilot --resume --device cuda --steps 200
