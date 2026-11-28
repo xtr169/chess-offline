@@ -326,11 +326,13 @@ def _source_info(path, size, meter, seen):
 
 
 def prepare(input_path, out, *, per_game=4, seed=42, shard_size=4096, val_fraction=0.1,
-            test_fraction=0.1, workers=1, max_games=None, assume_rated=False):
+            test_fraction=0.1, workers=1, max_games=None, assume_rated=False, _range=None):
     '''Return the published manifest. Counts are rows per split; game counts are PGN records.'''
     paths = [Path(input_path)] if isinstance(input_path, (str, os.PathLike)) else [Path(path) for path in input_path]
     if not paths or any(not path.is_file() for path in paths):
         raise ValueError('every input must be an existing PGN or .zst file')
+    if _range is not None and (len(paths) != 1 or max_games is None):
+        raise ValueError('an audited input range requires a single source and an exact count')
     if per_game < 0 or shard_size < 1 or workers < 1 or (max_games is not None and max_games < 1):
         raise ValueError('invalid sample, shard, worker, or game limit')
     if not (0 <= val_fraction < 1 and 0 <= test_fraction < 1 and val_fraction + test_fraction < 1):
@@ -372,12 +374,16 @@ def prepare(input_path, out, *, per_game=4, seed=42, shard_size=4096, val_fracti
                 meter = DigestReader(source)
                 with pgn_stream(meter, path.suffix.lower() == '.zst') as stream:
                     records = raw_games(stream)
-                    if max_games is not None:
+                    if _range is not None:
+                        records = _range.records(records, meter)
+                    elif max_games is not None:
                         records = islice(records, max_games - seen)
                     for split, status, rows in _decoded(records, local_settings, pool, workers):
                         seen += 1
                         if split is None:
                             skipped[status] += 1
+                            if _range is not None:
+                                _range.on_decoded(False, 0)
                             continue
                         games_per_split[split] += 1
                         counts[split] += len(rows)
@@ -385,6 +391,8 @@ def prepare(input_path, out, *, per_game=4, seed=42, shard_size=4096, val_fracti
                         labels[status]['positions'] += len(rows)
                         for row in rows:
                             writers[split].add(row)
+                        if _range is not None:
+                            _range.on_decoded(True, len(rows))
                 sources.append(_source_info(path, size, meter, seen - start))
         if not sum(counts.values()):
             raise ValueError(f'no usable positions: {seen} games read; skipped {dict(skipped)}')
@@ -407,6 +415,13 @@ def prepare(input_path, out, *, per_game=4, seed=42, shard_size=4096, val_fracti
             'history': 'root is the starting FEN; prefix contains all preceding mainline UCI moves, not just sampled moves.',
             'material': 'Future net material for the current player, P/N/B/R/Q = 1/3/3/5/9, NaN beyond the record.',
         }
+        if _range is not None:
+            if seen != max_games:
+                raise ValueError('incomplete input range; refusing to publish')
+            proof = _range.manifest()
+            if (proof['positions'], proof['games_kept']) != (manifest['positions'], manifest['games_kept']):
+                raise ValueError('range counters differ from shard manifest')
+            manifest['input_range'] = proof
         (stage / 'manifest.json').write_text(json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + '\n', encoding='utf-8')
         os.replace(stage, out)
     return manifest
