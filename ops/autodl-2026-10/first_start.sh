@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail; umask 077
+b=/root/autodl-tmp/chess-offline;j=$b/jobs/bc-2026-10-30m;out=$b/runs/bc-2026-10-30m;first=$b/data/bc-stream-2026-10-30m/seg-000000;py=$b/.venv/bin/python;cd "$b/code"; exec 9>"$j/controller.lock";flock -n 9 || exit 23
+phase(){ printf '%s\n' "$1" >"$j/.state.$$"; mv -f "$j/.state.$$" "$j/status"; echo "$(date -Iseconds) $1"; }
+test ! -e "$j/status" && test ! -e "$out/last.pt" && test ! -e "$first" || exit 24;trap 'rc=$?; if ((rc!=0)); then phase FAILED; printf "exit=%s\n" "$rc"; fi' EXIT;echo $$ >"$j/pid";export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 NUMEXPR_NUM_THREADS=1 PYTHONUNBUFFERED=1;unset CUDA_VISIBLE_DEVICES || :;export PYTHONPATH="$b/code"; phase SNAPSHOTTING;"$py" "$j/first_view.py"; s=$(cat "$j/first_steps");[[ $s =~ ^[0-9]+$ ]] && ((s>32)); date +%s >"$j/started_epoch"; phase BC_FIRST
+args=(bc --data "$first" --out "$out" --config "$b/code/configs/pro6000-100m.json" --device cuda:0 --amp bf16 --batch-size 256 --lr 0.0001 --weight-decay 0.01 --threads 2 --seed 42 --tensorboard --eval-steps 8); "$py" -u -m offchess.train "${args[@]}" --steps 32 --log-every 8 --eval-every 0 --save-every 32
+"$py" -u -m offchess.train "${args[@]}" --resume --steps "$s" --log-every 25 --eval-every 500 --save-every 500; phase FIRST_DONE
+for i in $(seq 1 240); do test ! -f "$j/release" || break; sleep 5; done; test -f "$j/release"; ver=$(cat "$j/release"); [[ $ver =~ ^[0-9a-f]{40}$ ]]; c=$j/release-$ver; test "$(git -C "$c" rev-parse HEAD)" = "$ver"; test -z "$(git -C "$c" status --porcelain)"; cd "$c"; export PYTHONPATH="$c";phase BC_STREAM; "$py" -u "$c/scripts/stream_bc.py" --base "$b" --job "$j" --first "$first" --run "$out" --hours 32;phase BC_STOPPED

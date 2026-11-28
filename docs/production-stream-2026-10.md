@@ -1,0 +1,13 @@
+# 2026-10 30M co-running preparation and BC
+
+This is the standalone offline project on `pro-795883864576`, not a self-play project. The verified Lichess October archive contains 95,395,628 games; the producer is capped at 30,000,000 input records, `per_game=4`, `seed=42`, splits by entire game. Producer Git version is `6bb1fb0dbd99fde7e836434f115e5ad864779247`. The dataset and model weights are not Git assets.
+
+Production root `/root/autodl-tmp/chess-offline`. CPU producer runs independently with 16 workers and a 22 vCPU quota. The verified archive is already present. Do **not** relaunch, overwrite or move the producer staging directory. `jobs/prepare-2026-10-30m/{status,progress.json}` report producer progress. The canonical published dataset will be `data/rated-2026-10-30m-v1`.
+
+BC starts on an immutable view. `ops/autodl-2026-10/first_view.py` requires later train and val shard indices to exist (producer writes each split serially), hard-links earlier files on the same filesystem, checks ZIP CRCs, action row count and hashes, then publishes a SHA-identified manifest in a single rename. No staging namespace is exposed to the trainer. The initial slice is 512 train shards, 8 fixed validation shards, and no test shards. Never pass a moving manifest to `--resume` or disable `offchess.train._same_data`.
+
+The launcher `ops/autodl-2026-10/first_start.sh` is specific to this existing instance and first-launch layout; it refuses repeat invocation. First 32 steps are real BC with a saved checkpoint; the continuation resumes the same optimizer and cursor to the end of that fixed segment (sum of rounded-up minibatches per train shard). The code checks the Git identity of the subsequent controller before handoff. Logs: `jobs/bc-2026-10-30m/train.log`, `runs/bc-2026-10-30m/metrics.jsonl`, TensorBoard `runs/bc-2026-10-30m/tb/`. The live checkpoint is `runs/bc-2026-10-30m/last.pt`. Do not use it as a frozen teacher while BC is updating it. Never read the test split to select hyperparameters.
+
+Single RTX PRO 6000 Blackwell Server Edition, PyTorch 2.8.0+cu128, 100,066,472 parameters, `d=768/layers=14/heads=12`, BF16, batch 256, AdamW LR 0.0001, seed 42; validation cap 8 batches and checkpoint every 500 updates during the main run. Model throughput is measured separately from CPU preprocessing: GPU reports training **positions**/s, not **games**/s. Kernel choice can be nondeterministic on GPU; a resumable cursor does not imply bitwise reproducible CUDA arithmetic.
+
+The planned BC window is ~32 hours from `jobs/bc-2026-10-30m/started_epoch`, part of the user's approximately two-day training window. Do not configure an instance shutdown; do not imply the later TD/AWR/distillation stages have started.
