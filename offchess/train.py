@@ -46,7 +46,7 @@ FORMAT = 'offchess.training.v1'
 STAGES = ('bc', 'td', 'awr', 'distill')
 SMALL = {'d': 64, 'layers': 2, 'heads': 4, 'dropout': 0.1}
 DEFAULTS = {'seed': 0, 'batch_size': 32, 'lr': 0.0003, 'weight_decay': 0.01,
-            'tau': 0.7, 'ema_decay': 0.99, 'beta': 1.0, 'cap': 20.0,
+            'tau': 0.7, 'ema_decay': 0.99, 'td_outcome_weight': 0.0, 'beta': 1.0, 'cap': 20.0,
             'top_k': 8, 'temperature': 0.5, 'child_batch_size': 64, 'target_elo': None}
 
 
@@ -95,6 +95,8 @@ def _parser():
             if mode == 'td':
                 cmd.add_argument('--tau', type=float)
                 cmd.add_argument('--ema-decay', type=float)
+                cmd.add_argument('--td-outcome-weight', type=float,
+                                 help='scalar outcome MSE weight for trusted nonterminal rows (default: 0)')
             if mode == 'awr':
                 cmd.add_argument('--beta', type=float)
                 cmd.add_argument('--cap', type=float)
@@ -136,12 +138,17 @@ def _settings(args, saved):
             continue
         supplied = getattr(args, key)
         if saved is not None:
-            default = saved['settings'][key]
+            if key == 'td_outcome_weight':
+                default = saved['settings'].get(key, 0.0)
+            else:
+                default = saved['settings'][key]
             if supplied is not None and supplied != default:
                 raise ValueError(f'Cannot change {key} on resume')
         value = default if supplied is None else supplied
         if value is not None and not math.isfinite(value):
             raise ValueError(f'Non-finite {key}')
+        if key == 'td_outcome_weight' and (value is None or value < 0.0):
+            raise ValueError(f'{key} must be finite and nonnegative')
         result[key] = value
     if result['seed'] >= 2**32 or result['lr'] <= 0 or result['weight_decay'] < 0:
         raise ValueError('Invalid seed, learning rate or weight decay')
@@ -324,7 +331,8 @@ def _loss(mode, online, teachers, ema, batch, settings, amp):
         anchor = error.square().masked_fill(~known, 0).sum() / known.sum().clamp_min(1)
         return bc_loss(output, batch) + 0.5 * anchor
     if mode == 'td':
-        return td_loss(output, batch, continuation_values(ema, batch, amp), settings['tau'])
+        return td_loss(output, batch, continuation_values(ema, batch, amp), settings['tau'],
+                       td_outcome_weight=settings.get('td_outcome_weight', 0.0))
     teacher = teachers['td']
     next_value = continuation_values(teacher, batch, amp)
     with torch.no_grad():

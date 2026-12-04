@@ -90,20 +90,34 @@ def _transition_target(batch, next_value):
     return target.masked_fill(~usable, 0.0), usable
 
 
-def td_loss(out, batch, next_value, tau):
+def td_loss(out, batch, next_value, tau, *, td_outcome_weight=0.0):
     '''Expectile of mover-frame targets plus a 0.25 trusted-outcome CE anchor.
 
     Continuing rows bootstrap from minus the detached opponent value. At a
     recorded boundary only an exact trusted L/D/W label can provide a target.
-    A positive target-minus-value residual receives weight tau.
+    A positive target-minus-value residual receives weight tau. The optional
+    scalar MSE fits continuing values to trusted mover-frame outcomes.
     '''
     if not 0.0 <= tau <= 1.0:
         raise ValueError('tau must be in [0, 1]')
+    if not math.isfinite(td_outcome_weight) or td_outcome_weight < 0.0:
+        raise ValueError('td_outcome_weight must be finite and nonnegative')
     target, usable = _transition_target(batch, next_value)
-    error = (target - _work(out['value']).reshape_as(target)).masked_fill(~usable, 0.0)
+    value = _work(out['value']).reshape_as(target)
+    error = (target - value).masked_fill(~usable, 0.0)
     squared = error.square()
     asymmetric = torch.where(error >= 0, tau * squared, (1.0 - tau) * squared)
-    return asymmetric.sum() / usable.sum().clamp_min(1) + _WDL_ANCHOR_WEIGHT * _class_loss(out['wdl'], batch['z'])
+    loss = asymmetric.sum() / usable.sum().clamp_min(1) + _WDL_ANCHOR_WEIGHT * _class_loss(out['wdl'], batch['z'])
+    if td_outcome_weight == 0.0:
+        return loss
+    result = batch['z'].detach().reshape_as(value)
+    eligible = ~batch['end'].bool().reshape_as(result) & (result >= 0) & (result <= 2)
+    outcome = result.to(value.dtype) - 1.0
+    residual = (value - outcome).masked_fill(~eligible, 0.0)
+    if td_outcome_weight > torch.finfo(residual.dtype).max:
+        residual = residual.double()
+    mse = residual.square().sum() / eligible.sum().clamp_min(1)
+    return loss + (td_outcome_weight * mse).to(loss.dtype)
 
 
 def awr_loss(out, batch, cur_value, next_value, beta=1.0, cap=20.0):
