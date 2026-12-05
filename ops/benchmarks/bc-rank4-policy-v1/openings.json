@@ -1,0 +1,386 @@
+[
+  {
+    "eco": "A59",
+    "id": "bc4-0016844e127836fc",
+    "name": "Benko Gambit Accepted: Yugoslav",
+    "uci": "d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 c4b5 a7a6 b5a6 c8a6 b1c3 d7d6 e2e4"
+  },
+  {
+    "eco": "C14",
+    "id": "bc4-003c03d6000dbf52",
+    "name": "French Defense: Classical Variation, Alapin Variation",
+    "uci": "e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7 g5e7 d8e7 c3b5"
+  },
+  {
+    "eco": "C45",
+    "id": "bc4-00689a9d2a362f7a",
+    "name": "Scotch Game: Steinitz Variation",
+    "uci": "e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 d8h4"
+  },
+  {
+    "eco": "A42",
+    "id": "bc4-0072bc0e6fb89c70",
+    "name": "Pterodactyl Defense",
+    "uci": "g1f3 c7c5 c2c4 g7g6 d2d4 f8g7 e2e4 d8a5 b1c3 d7d6"
+  },
+  {
+    "eco": "C52",
+    "id": "bc4-009d823c191f33b8",
+    "name": "Italian Game: Evans Gambit, Sanders-Alapin Variation",
+    "uci": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4a5 e1g1 d7d6 d2d4 c8d7"
+  },
+  {
+    "eco": "C54",
+    "id": "bc4-0109478a6db0cda5",
+    "name": "Italian Game: Classical Variation, Giuoco Pianissimo",
+    "uci": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 e1g1 g8f6 d2d3 d7d6 c2c3 a7a6 a2a4 c5a7"
+  },
+  {
+    "eco": "E73",
+    "id": "bc4-01383e3d30c78c9d",
+    "name": "King's Indian Defense: Normal Variation, Standard Development",
+    "uci": "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f1e2"
+  },
+  {
+    "eco": "B71",
+    "id": "bc4-01ef5a3c2c0da249",
+    "name": "Sicilian Defense: Dragon Variation, Levenfish Variation, Main Line",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6 f2f4 b8d7"
+  },
+  {
+    "eco": "C63",
+    "id": "bc4-0209c1ff519f97a7",
+    "name": "Ruy Lopez: Schliemann Defense, Möhring Variation",
+    "uci": "e2e4 e7e5 g1f3 b8c6 f1b5 f7f5 b1c3 f5e4 c3e4 d7d5 f3e5 d5e4 e5c6 d8d5"
+  },
+  {
+    "eco": "E91",
+    "id": "bc4-02219cba77560d48",
+    "name": "King's Indian Defense: Kazakh Variation",
+    "uci": "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 b8a6"
+  },
+  {
+    "eco": "C23",
+    "id": "bc4-024606cdcc26dd78",
+    "name": "Bishop's Opening: Pratt Variation",
+    "uci": "e2e4 e7e5 f1c4 f8c5 c2c3 g8f6 d2d4 e5d4 e4e5 d7d5 e5f6 d5c4 d1h5 e8g8"
+  },
+  {
+    "eco": "B80",
+    "id": "bc4-027e91634bd580db",
+    "name": "Sicilian Defense: Scheveningen Variation, Fianchetto Variation",
+    "uci": "e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4 g8f6 b1c3 d7d6 g2g3"
+  },
+  {
+    "eco": "D97",
+    "id": "bc4-03af5860ec729c89",
+    "name": "Grünfeld Defense: Russian Variation, Prins Variation",
+    "uci": "d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 g1f3 f8g7 d1b3 d5c4 b3c4 e8g8 e2e4 b8a6"
+  },
+  {
+    "eco": "A66",
+    "id": "bc4-03c09a9901d52bf5",
+    "name": "Benoni Defense: Pawn Storm Variation",
+    "uci": "d2d4 g8f6 c2c4 c7c5 d4d5 e7e6 b1c3 e6d5 c4d5 d7d6 e2e4 g7g6 f2f4"
+  },
+  {
+    "eco": "B84",
+    "id": "bc4-03d9776b0f351150",
+    "name": "Sicilian Defense: Scheveningen Variation, Classical Variation",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 f1e2 e7e6"
+  },
+  {
+    "eco": "B24",
+    "id": "bc4-04155148e24133d1",
+    "name": "Sicilian Defense: Closed, Smyslov Variation",
+    "uci": "e2e4 c7c5 b1c3 b8c6 g2g3 g7g6 f1g2 f8g7 d2d3 e7e6 c1e3 c6d4 c3e2"
+  },
+  {
+    "eco": "C41",
+    "id": "bc4-0480c51c7f0b4c75",
+    "name": "Philidor Defense: Philidor Countergambit, Berger Variation",
+    "uci": "e2e4 e7e5 g1f3 d7d6 d2d4 f7f5 d4e5 f5e4 f3g5 d6d5 e5e6 f8c5 b1c3"
+  },
+  {
+    "eco": "C51",
+    "id": "bc4-04d474a9d536822e",
+    "name": "Italian Game: Evans Gambit, McDonnell Defense",
+    "uci": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4c5"
+  },
+  {
+    "eco": "C38",
+    "id": "bc4-0516be9ffd3b4a86",
+    "name": "King's Gambit Accepted: Philidor Gambit, Schultz Variation",
+    "uci": "e2e4 e7e5 f2f4 e5f4 g1f3 h7h6 f1c4 d7d6 d2d4 g7g5 h2h4 f8g7 d1d3"
+  },
+  {
+    "eco": "A90",
+    "id": "bc4-054f6b1f375340c9",
+    "name": "Dutch Defense: Nimzo-Dutch Variation, Alekhine Variation",
+    "uci": "d2d4 f7f5 c2c4 g8f6 g2g3 e7e6 f1g2 f8b4 c1d2 b4e7"
+  },
+  {
+    "eco": "E83",
+    "id": "bc4-06e43408cbeb82ea",
+    "name": "King's Indian Defense: Sämisch Variation, Ruban Variation",
+    "uci": "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f2f3 e8g8 c1e3 b8c6 g1e2 a8b8"
+  },
+  {
+    "eco": "C73",
+    "id": "bc4-0721873aa2373523",
+    "name": "Ruy Lopez: Morphy Defense, Modern Steinitz Defense",
+    "uci": "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 d7d6 a4c6 b7c6 d2d4"
+  },
+  {
+    "eco": "B03",
+    "id": "bc4-0731386c40555e27",
+    "name": "Alekhine Defense: Four Pawns Attack, Main Line",
+    "uci": "e2e4 g8f6 e4e5 f6d5 d2d4 d7d6 c2c4 d5b6 f2f4 d6e5 f4e5 b8c6 c1e3"
+  },
+  {
+    "eco": "B45",
+    "id": "bc4-074d671dad76b97c",
+    "name": "Sicilian Defense: Four Knights Variation",
+    "uci": "e2e4 c7c5 g1f3 e7e6 d2d4 c5d4 f3d4 b8c6 b1c3 g8f6"
+  },
+  {
+    "eco": "C67",
+    "id": "bc4-079cd37a56259cf0",
+    "name": "Ruy Lopez: Berlin Defense, Rosenthal Variation",
+    "uci": "e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4 d2d4 a7a6"
+  },
+  {
+    "eco": "D52",
+    "id": "bc4-0817adc3eb78a32b",
+    "name": "Queen's Gambit Declined: Cambridge Springs Defense, Yugoslav Variation",
+    "uci": "d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 e7e6 c1g5 b8d7 e2e3 d8a5 c4d5 f6d5"
+  },
+  {
+    "eco": "A48",
+    "id": "bc4-081a140f53abe661",
+    "name": "London System, with Be2",
+    "uci": "d2d4 g8f6 g1f3 g7g6 c1f4 f8g7 e2e3 d7d6 f1e2"
+  },
+  {
+    "eco": "B54",
+    "id": "bc4-0840eace2ae32526",
+    "name": "Sicilian Defense: Prins Variation",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 f2f3"
+  },
+  {
+    "eco": "D80",
+    "id": "bc4-0864d9e43e6695af",
+    "name": "Grünfeld Defense: Lundin Variation",
+    "uci": "d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 c1g5 f6e4 c3e4 d5e4 d1d2 c7c5"
+  },
+  {
+    "eco": "A07",
+    "id": "bc4-086b49e7908295ec",
+    "name": "King's Indian Attack, with Bf5",
+    "uci": "g1f3 g8f6 g2g3 d7d5 f1g2 c7c6 e1g1 c8f5"
+  },
+  {
+    "eco": "B16",
+    "id": "bc4-089a209e9133e6c1",
+    "name": "Caro-Kann Defense: Finnish Variation",
+    "uci": "e2e4 c7c6 d2d4 d7d5 b1d2 d5e4 d2e4 h7h6"
+  },
+  {
+    "eco": "D91",
+    "id": "bc4-08bd35cc83751099",
+    "name": "Grünfeld Defense: Three Knights Variation, Petrosian System",
+    "uci": "d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 g1f3 f8g7 c1g5"
+  },
+  {
+    "eco": "B37",
+    "id": "bc4-08c87cbf10dbf52c",
+    "name": "Sicilian Defense: Accelerated Dragon, Simagin Variation",
+    "uci": "e2e4 c7c5 g1f3 b8c6 d2d4 c5d4 f3d4 g7g6 c2c4 f8g7 d4c2 d7d6 f1e2 g8h6"
+  },
+  {
+    "eco": "B00",
+    "id": "bc4-09b52466b83a5d6e",
+    "name": "Nimzowitsch Defense: El Columpio Defense, Exchange Variation",
+    "uci": "e2e4 b8c6 g1f3 g8f6 e4e5 f6g4 d2d4 d7d6 h2h3 g4h6 e5d6"
+  },
+  {
+    "eco": "B52",
+    "id": "bc4-09f60dce5de4c81c",
+    "name": "Sicilian Defense: Moscow Variation, Haag Gambit",
+    "uci": "e2e4 c7c5 g1f3 d7d6 f1b5 c8d7 b5d7 d8d7 e1g1 b8c6 c2c3 g8f6 d2d4"
+  },
+  {
+    "eco": "B90",
+    "id": "bc4-09f6329de16971b7",
+    "name": "Sicilian Defense: Scheveningen Variation, Delayed Keres Attack",
+    "uci": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1e3 e7e6 g2g4"
+  },
+  {
+    "eco": "B18",
+    "id": "bc4-0a576a44bc68bec0",
+    "name": "Caro-Kann Defense: Classical Variation, Maróczy Attack",
+    "uci": "e2e4 c7c6 d2d4 d7d5 b1d2 d5e4 d2e4 c8f5 e4g3 f5g6 f2f4"
+  },
+  {
+    "eco": "C48",
+    "id": "bc4-0aad5e6e67edd93a",
+    "name": "Four Knights Game: Spanish Variation, Rubinstein Variation",
+    "uci": "e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f1b5 c6d4"
+  },
+  {
+    "eco": "C55",
+    "id": "bc4-0af95aa66cc254e8",
+    "name": "Italian Game: Two Knights Defense",
+    "uci": "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 e1g1 f8c5 d2d4 c5d4 f3d4 c6d4 c1g5 d7d6"
+  },
+  {
+    "eco": "E43",
+    "id": "bc4-0b00f76780831fd3",
+    "name": "Nimzo-Indian Defense: St. Petersburg Variation",
+    "uci": "d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 e2e3 b7b6 f1d3 c8b7 g1f3 e8g8 e1g1 c7c5"
+  },
+  {
+    "eco": "D53",
+    "id": "bc4-0c356ec4486190f5",
+    "name": "Queen's Gambit Declined: Lasker Defense",
+    "uci": "d2d4 g8f6 c2c4 e7e6 b1c3 d7d5 c1g5 f8e7 e2e3 f6e4"
+  },
+  {
+    "eco": "A81",
+    "id": "bc4-0ecf1665b5f9dd21",
+    "name": "Dutch Defense: Leningrad, Basman System",
+    "uci": "d2d4 f7f5 g2g3 c7c6 f1g2 g7g6 g1f3 f8g7 e1g1 g8h6"
+  },
+  {
+    "eco": "A00",
+    "id": "bc4-0ef9cc6b518571db",
+    "name": "Hungarian Opening: Asten Gambit",
+    "uci": "g2g3 b8c6 b1c3 d7d5 d2d4 e7e5 d4e5 d5d4 c3e4 f7f5"
+  },
+  {
+    "eco": "A38",
+    "id": "bc4-0f771068b8f91268",
+    "name": "English Opening: Symmetrical Variation, Double Fianchetto",
+    "uci": "c2c4 c7c5 b1c3 b8c6 g2g3 g7g6 f1g2 f8g7 g1f3 g8f6 e1g1 e8g8 b2b3"
+  },
+  {
+    "eco": "D05",
+    "id": "bc4-0f83383922077e51",
+    "name": "Rubinstein Opening: Classical Defense",
+    "uci": "d2d4 g8f6 g1f3 e7e6 e2e3 c7c5 f1d3 d7d5 b2b3 b8c6 e1g1 f8e7 c1b2 e8g8"
+  },
+  {
+    "eco": "D22",
+    "id": "bc4-116645893fbb7ecf",
+    "name": "Queen's Gambit Accepted: Alekhine Defense, Haberditz Variation",
+    "uci": "d2d4 d7d5 c2c4 d5c4 g1f3 a7a6 e2e3 b7b5"
+  },
+  {
+    "eco": "D09",
+    "id": "bc4-12ce634ece21367b",
+    "name": "Queen's Gambit Declined: Albin Countergambit, Fianchetto Variation",
+    "uci": "d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 g1f3 b8c6 g2g3"
+  },
+  {
+    "eco": "A57",
+    "id": "bc4-139fd0ff536302e2",
+    "name": "Benko Gambit Accepted: Modern Variation",
+    "uci": "d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 c4b5 a7a6 e2e3"
+  },
+  {
+    "eco": "D51",
+    "id": "bc4-13b46a2a15c8d4fa",
+    "name": "Queen's Gambit Declined: Alekhine Variation",
+    "uci": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 b8d7 g1f3 c7c6 e2e4"
+  },
+  {
+    "eco": "D32",
+    "id": "bc4-149d5eb63d215668",
+    "name": "Tarrasch Defense: Tarrasch Gambit",
+    "uci": "d2d4 d7d5 c2c4 e7e6 b1c3 c7c5 c4d5 e6d5 d4c5 d5d4 c3a4 b7b5"
+  },
+  {
+    "eco": "A37",
+    "id": "bc4-158b091b503a9a26",
+    "name": "English Opening: Symmetrical Variation, Botvinnik System Reversed, with Nf3",
+    "uci": "c2c4 c7c5 b1c3 b8c6 g2g3 g7g6 f1g2 f8g7 g1f3 e7e5"
+  },
+  {
+    "eco": "E37",
+    "id": "bc4-15f5d688ac001e50",
+    "name": "Nimzo-Indian Defense: Classical Variation, Noa Variation",
+    "uci": "d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 d1c2 d7d5 a2a3 b4c3 c2c3 f6e4 c3c2"
+  },
+  {
+    "eco": "E70",
+    "id": "bc4-16b436909ea2aae6",
+    "name": "King's Indian Defense: Accelerated Averbakh Variation",
+    "uci": "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 c1g5"
+  },
+  {
+    "eco": "E05",
+    "id": "bc4-16feae22b7f915d5",
+    "name": "Catalan Opening: Open Defense, Classical Line",
+    "uci": "d2d4 g8f6 c2c4 e7e6 g2g3 d7d5 f1g2 d5c4 g1f3 f8e7"
+  },
+  {
+    "eco": "D94",
+    "id": "bc4-172db0ba5946833b",
+    "name": "Grünfeld Defense: Smyslov Defense",
+    "uci": "d2d4 d7d5 c2c4 c7c6 b1c3 g8f6 e2e3 g7g6 g1f3 f8g7 f1d3 e8g8 e1g1 c8g4"
+  },
+  {
+    "eco": "D76",
+    "id": "bc4-19b7e170e847f3b0",
+    "name": "Neo-Grünfeld Defense: Delayed Exchange Variation",
+    "uci": "d2d4 g8f6 c2c4 g7g6 g1f3 f8g7 g2g3 e8g8 f1g2 d7d5 c4d5 f6d5 e1g1 d5b6"
+  },
+  {
+    "eco": "E10",
+    "id": "bc4-1bc9aa56e4c10412",
+    "name": "Blumenfeld Countergambit: Duz-Khotimirsky Variation",
+    "uci": "d2d4 g8f6 c2c4 e7e6 g1f3 c7c5 d4d5 b7b5 c1g5"
+  },
+  {
+    "eco": "A40",
+    "id": "bc4-1bd1a0294bc3691c",
+    "name": "English Defense: Hartlaub Gambit Accepted",
+    "uci": "c2c4 e7e6 d2d4 b7b6 b1c3 c8b7 e2e4 f7f5 e4f5 g8f6"
+  },
+  {
+    "eco": "A08",
+    "id": "bc4-1c7b48873a31c7bf",
+    "name": "Zukertort Opening: Reversed Grünfeld",
+    "uci": "g1f3 d7d5 g2g3 c7c5 f1g2 b8c6 d2d4 g8f6 e1g1"
+  },
+  {
+    "eco": "D01",
+    "id": "bc4-1cf60f6153470642",
+    "name": "Richter-Veresov Attack: Two Knights System, Grünfeld Defense",
+    "uci": "d2d4 g8f6 b1c3 d7d5 c1g5 b8d7 g1f3 g7g6"
+  },
+  {
+    "eco": "E62",
+    "id": "bc4-1d2966c169d771cd",
+    "name": "King's Indian Defense: Fianchetto Variation, Uhlmann-Szabo System",
+    "uci": "d2d4 g8f6 c2c4 g7g6 g1f3 f8g7 g2g3 e8g8 f1g2 d7d6 e1g1 b8c6 b1c3 e7e5"
+  },
+  {
+    "eco": "E77",
+    "id": "bc4-1e22213a45b78257",
+    "name": "King's Indian Defense: Four Pawns Attack",
+    "uci": "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f1e2 e8g8 f2f4"
+  },
+  {
+    "eco": "E47",
+    "id": "bc4-1e6668f3e584ca8f",
+    "name": "Nimzo-Indian Defense: Normal Variation",
+    "uci": "d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 e2e3 e8g8 f1d3"
+  },
+  {
+    "eco": "E82",
+    "id": "bc4-23c8437d85998e05",
+    "name": "King's Indian Defense: Sämisch Variation, Double Fianchetto",
+    "uci": "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 f2f3 e8g8 c1e3 b7b6"
+  }
+]

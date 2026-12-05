@@ -107,7 +107,17 @@ def _escape_tag(value):
     return value.replace("\\", "\\\\").replace('"', '\\"')
 
 
-def _finish(game, cap, root, ledger):
+def _matchup(mode):
+    if mode == "heads8":
+        return _PLAYERS, "heads_color"
+    if mode == "bc4-policy":
+        roles = ("lookahead4", "policy")
+        return {"white": roles, "black": roles[::-1]}, "lookahead4_color"
+    raise ValueError(f"mode must be 'heads8' or 'bc4-policy', got {mode!r}")
+
+
+def _finish(game, cap, root, ledger, mode="heads8"):
+    players, color_key = _matchup(mode)
     opening, color, board = game
     extra = board.ply() - opening.board.ply()
     outcome = board.outcome(claim_draw=False)
@@ -117,14 +127,15 @@ def _finish(game, cap, root, ledger):
         outcome.result(), outcome.termination.name.lower()
     )
 
-    white, black = _PLAYERS[color]
+    white, black = players[color]
     game_id = f"{opening.number:03d}-{color}"
     relative = f"games/{game_id}.pgn"
     pgn = chess.pgn.Game.from_board(board)
     pgn.headers.update(
         Event="Offchess paired arena", Round=f"{opening.number}.{1 if color == 'white' else 2}",
         White=white, Black=black, Result=result, OpeningID=str(opening.pair_id),
-        ECO=opening.eco or "?", Opening=opening.name or "?", TopK=str(_TOP_K),
+        ECO=opening.eco or "?", Opening=opening.name or "?",
+        **({"TopK": str(_TOP_K)} if mode == "heads8" else {"LookaheadK": "4", "PolicyK": "1"}),
         OpeningPlies=str(opening.board.ply()), ExtraPlies=str(extra), PlyCap=str(cap),
         Termination="unterminated" if outcome is None else "normal", TerminationCause=cause,
     )
@@ -134,7 +145,7 @@ def _finish(game, cap, root, ledger):
 
     record = {
         "game_id": game_id, "pair_id": opening.pair_id, "opening_id": opening.pair_id,
-        "heads_color": color, "white_role": white, "black_role": black,
+        color_key: color, "white_role": white, "black_role": black,
         "result": result, "termination": cause, "extra_plies": extra, "cap": cap,
         "opening_plies": opening.board.ply(), "opening_fen": opening.board.fen(),
         "final_fen": board.fen(), "pgn": relative,
@@ -145,36 +156,39 @@ def _finish(game, cap, root, ledger):
     return True
 
 
-def _play_group(ranker, games, cap, root, ledger):
-    live = [game for game in games if not _finish(game, cap, root, ledger)]
+def _play_group(ranker, games, cap, root, ledger, mode="heads8"):
+    players, _ = _matchup(mode)
+    live = [game for game in games if not _finish(game, cap, root, ledger, mode=mode)]
     while live:
-        batches = {"bc": [], "heads": []}
+        batches = {role: [] for role in players["black"]}
         for game in live:
-            white, black = _PLAYERS[game.heads_color]
+            white, black = players[game.heads_color]
             batches[white if game.board.turn == chess.WHITE else black].append(game)
         live = []
         for role, batch in batches.items():
             if not batch:
                 continue
             boards = [game.board.copy(stack=True) for game in batch]
-            rows = ranker.analyse(boards, k=_TOP_K, roles=(role,))
+            rows = (ranker.pick(boards, role) if mode == "bc4-policy"
+                    else ranker.analyse(boards, k=_TOP_K, roles=(role,)))
             if len(rows) != len(batch):
                 raise ValueError(f"{role}: expected {len(batch)} rows, got {len(rows)}")
             for game, row in zip(batch, rows):
-                _push(game.board, choose(row, role, _TOP_K))
-                if not _finish(game, cap, root, ledger):
+                _push(game.board, row if mode == "bc4-policy" else choose(row, role, _TOP_K))
+                if not _finish(game, cap, root, ledger, mode=mode):
                     live.append(game)
 
 
-def _report(lines, records, cap, group_size, formal):
+def _report(lines, records, cap, group_size, formal, mode="heads8"):
+    players, color_key = _matchup(mode)
     starts = {line.pair_id: line.board.fen() for line in lines}
     pairs = {pid: {} for pid in starts}
     for row in records:
-        pid, color, result = (row.get(key) for key in ("pair_id", "heads_color", "result"))
-        if pid not in pairs or color not in _PLAYERS or color in pairs[pid] or result not in _GRADES:
+        pid, color, result = (row.get(key) for key in ("pair_id", color_key, "result"))
+        if pid not in pairs or color not in players or color in pairs[pid] or result not in _GRADES:
             raise ValueError(f"unexpected, incomplete, or duplicate game: {(pid, color, result)!r}")
         if (row["opening_id"] != pid or row["opening_fen"] != starts[pid]
-                or (row["white_role"], row["black_role"]) != _PLAYERS[color]):
+                or (row["white_role"], row["black_role"]) != players[color]):
             raise ValueError(f"inconsistent opening or players: {(pid, color)!r}")
         extra, cause = row["extra_plies"], row["termination"]
         if (not cause or row["cap"] != cap or not 0 <= extra <= cap
@@ -182,12 +196,12 @@ def _report(lines, records, cap, group_size, formal):
             raise ValueError(f"inconsistent termination: {(pid, color)!r}")
         pairs[pid][color] = _GRADES[result][0 if color == "white" else 1]
 
-    by_color = {color: dict.fromkeys("WDLU", 0) for color in _PLAYERS}
-    complete_color = {color: dict.fromkeys("WDL", 0) for color in _PLAYERS}
+    by_color = {color: dict.fromkeys("WDLU", 0) for color in players}
+    complete_color = {color: dict.fromkeys("WDL", 0) for color in players}
     bins = dict.fromkeys(("0", "0.5", "1", "1.5", "2"), 0)
     scores = []
     for pid, sides in pairs.items():
-        if sides.keys() != _PLAYERS.keys():
+        if sides.keys() != players.keys():
             raise ValueError(f"missing side for pair {pid!r}")
         for color, grade in sides.items():
             by_color[color][grade] += 1
@@ -211,11 +225,11 @@ def _report(lines, records, cap, group_size, formal):
         samples = rng.choice(scores, size=(_RESAMPLES, len(scores)), replace=True)
         ci = np.percentile(samples.mean(axis=1), [2.5, 97.5]).tolist()
 
-    return {
+    report = {
         "formal": formal, "n_pairs": len(pairs), "n_games": count,
         "complete_pairs": len(scores), "incomplete_pairs": len(pairs) - len(scores),
-        "unpaired_wdlu": wdlu, "wdlu_by_heads_color": by_color,
-        "complete_pair_wdl_by_heads_color": complete_color, "pair_points_bins": bins,
+        "unpaired_wdlu": wdlu, f"wdlu_by_{color_key}": by_color,
+        f"complete_pair_wdl_by_{color_key}": complete_color, "pair_points_bins": bins,
         "complete_pair_score": mean, "complete_pair_ci95": ci,
         "all_game_score_interval": [known_points / count, (known_points + wdlu["U"]) / count],
         "methods": {
@@ -233,21 +247,33 @@ def _report(lines, records, cap, group_size, formal):
             },
         },
     }
+    if mode == "bc4-policy":
+        methods = report["methods"]
+        methods.update(
+            k={"lookahead4": 4, "policy": 1},
+            search=("Asymmetric budget: policy takes the top legal move from one BC root evaluation; "
+                    "lookahead4 uses one BC root plus up to four extra candidate child evaluations "
+                    "to rerank the top policy moves from the mover's perspective."),
+            score="lookahead4 W/D/L = 1/0.5/0. Complete-pair score is mean pair points divided by two.",
+        )
+        methods["bootstrap"]["ci"] += " for the mean lookahead4 score over complete pairs"
+    return report
 
 
-def run_arena(ranker, openings, out_dir, *, cap=512, group_size=16, formal=True):
+def run_arena(ranker, openings, out_dir, *, cap=512, group_size=16, formal=True, mode="heads8"):
     """Write the games and return arena.json's contents. The parent of out_dir must exist."""
     if type(formal) is not bool or type(group_size) is not int or group_size < 1:
         raise ValueError("formal must be boolean and group_size a positive integer")
     if type(cap) is not int or cap < 0 or (formal and cap != 512):
         raise ValueError("cap must be a nonnegative integer, exactly 512 in formal mode")
 
+    players, _ = _matchup(mode)
     root = Path(out_dir).absolute()
     for name in ("games", "game.jsonl", "arena.json"):
         if os.path.lexists(root / name):
             raise FileExistsError(f"refusing to reuse {root / name}")
     lines = _prepare(openings, formal)
-    schedule = [(line, color) for line in lines for color in _PLAYERS]
+    schedule = [(line, color) for line in lines for color in players]
     root.mkdir(exist_ok=True)
     (root / "games").mkdir()
     with (root / "game.jsonl").open("x+", encoding="utf-8", newline="\n") as ledger:
@@ -256,10 +282,10 @@ def run_arena(ranker, openings, out_dir, *, cap=512, group_size=16, formal=True)
                 _Game(line, color, line.board.copy(stack=True))
                 for line, color in schedule[start:start + group_size]
             ]
-            _play_group(ranker, group, cap, root, ledger)
+            _play_group(ranker, group, cap, root, ledger, mode=mode)
             print(f"group {start // group_size + 1}: {start + len(group)}/{len(schedule)} games recorded",
                   flush=True)
         ledger.seek(0)
-        report = _report(lines, map(json.loads, ledger), cap, group_size, formal)
+        report = _report(lines, map(json.loads, ledger), cap, group_size, formal, mode=mode)
     _publish(root / "arena.json", json.dumps(report, indent=2, allow_nan=False) + "\n")
     return report

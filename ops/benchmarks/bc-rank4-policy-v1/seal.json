@@ -1,0 +1,36 @@
+{
+  "count": 64,
+  "exclusions": {
+    "any_ply_hits_prior_endpoint": true,
+    "endpoint_hits_prior_from_ply": 8,
+    "matches": [
+      "eco",
+      "id",
+      "move_sequence",
+      "legal_fen4_endpoint"
+    ],
+    "prior_count": 64,
+    "prior_sha256": "e5d609bf36f39004400ea6b271477b75a0aa764630c014b8a732559cf43f882d"
+  },
+  "openings_sha256": "c586b0b6e29419c8c64866538cc73a510598b45946c6303fb0aee68473936c1f",
+  "quotas": {
+    "A": 13,
+    "B": 13,
+    "C": 13,
+    "D": 13,
+    "E": 12
+  },
+  "rank_domain": "offchess-bc-rank4-vs-policy-v1",
+  "source": {
+    "published_utc": "2025-11-26T18:08:06Z",
+    "repo": "https://github.com/lichess-org/chess-openings",
+    "revision": "8f294609fdf37e032b818efac7a8bb1876f81b97",
+    "sha256": {
+      "a.tsv": "89d1f07798f287e0986ef414f3d1d5571c87c4a826539107fcabbf523cd57a4f",
+      "b.tsv": "b42bf90d8fe64b6065dd27672fbabe64c824e5788db40eb10298b5cb07673d77",
+      "c.tsv": "d41692f727f1b89d11a0b7e375d2caccb060d303062ead77eaa719981dfdf000",
+      "d.tsv": "e8d95a2e716190a09de58db59ad4a02ae04147aced0428f1c41ed1ffe45f2653",
+      "e.tsv": "cf17da5b112a8f365e972ea6e2622e92265ccd0916b0d3553abda0022b1ba364"
+    }
+  }
+}
