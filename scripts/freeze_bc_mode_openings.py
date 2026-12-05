@@ -23,7 +23,7 @@ def line_info(eco, opening_id, line):
     return moves, path, {("eco", eco), ("id", opening_id), ("moves", moves), ("end", path[-1])}
 
 
-def main(source_dir, previous, output):
+def main(source_dir, previous, output, *, extra=(), domain=DOMAIN, prefix="bc4-"):
     raw = previous.read_bytes()
     if sha256(raw).hexdigest() != PRIOR:
         raise SystemExit("Previous openings.json SHA-256 mismatch")
@@ -35,6 +35,14 @@ def main(source_dir, previous, output):
     id_key = next(key for key in ("id", "opening_id", "openingId") if key in sample)
     move_key = next(key for key in ("moves_uci", "uci_moves", "uci", "moves", "line") if key in sample)
     seen, old_ends, old_late = set(), set(), set()
+    extra_hashes = []
+    for other, expected in extra:
+        more = other.read_bytes()
+        if sha256(more).hexdigest() != expected: raise ValueError('historical opening hash mismatch')
+        rows = json.loads(more)
+        if len(rows) != 64: raise ValueError('expected another full historic panel')
+        old = [*old, *rows]
+        extra_hashes.append(expected)
     for row in old:
         eco = row.get("eco") or re.search(r"\b[A-E][0-9]{2}\b", row["name"]).group()
         _, path, keys = line_info(eco.upper(), row[id_key], row[move_key])
@@ -51,13 +59,13 @@ def main(source_dir, previous, output):
             raise SystemExit(f"{filename}: SHA-256 mismatch")
         for row in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""), delimiter="\t"):
             fields = row["eco"], row["name"], row["pgn"]
-            rank = sha256("\0".join((DOMAIN, *fields)).encode("utf-8")).hexdigest()
+            rank = sha256("\0".join((domain, *fields)).encode("utf-8")).hexdigest()
             ranked.append((rank, *fields))
 
     quotas = {band.upper(): limit for band, limit in OPENING_QUOTAS.items()}
     counts, panel = dict.fromkeys("ABCDE", 0), []
     for rank, eco, name, pgn in sorted(ranked):
-        band, opening_id = eco[0], "bc4-" + rank[:16]
+        band, opening_id = eco[0], prefix + rank[:16]
         if counts[band] >= quotas[band] or ("eco", eco) in seen:
             continue
         moves, path, keys = line_info(eco, opening_id, opening_line(pgn))
@@ -78,10 +86,11 @@ def main(source_dir, previous, output):
         raise SystemExit(f"Opening quotas unmet: {counts}")
     data = json_bytes({"openings": panel} if isinstance(document, dict) else panel)
     seal = {"openings_sha256": sha256(data).hexdigest(), "count": len(panel), "quotas": counts,
-            "rank_domain": DOMAIN, "source": source,
+            "rank_domain": domain, "source": source,
             "exclusions": {"prior_sha256": PRIOR, "prior_count": len(old),
                            "matches": ["eco", "id", "move_sequence", "legal_fen4_endpoint"],
                            "any_ply_hits_prior_endpoint": True, "endpoint_hits_prior_from_ply": 8}}
+    if extra_hashes: seal["exclusions"]["extra_panel_sha256"] = extra_hashes
     files = (("openings.json", data), ("seal.json", json_bytes(seal)))
     output.mkdir(parents=True, exist_ok=False)
     for filename, payload in files:

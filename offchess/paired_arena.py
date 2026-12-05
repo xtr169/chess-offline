@@ -113,7 +113,12 @@ def _matchup(mode):
     if mode == "bc4-policy":
         roles = ("lookahead4", "policy")
         return {"white": roles, "black": roles[::-1]}, "lookahead4_color"
-    raise ValueError(f"mode must be 'heads8' or 'bc4-policy', got {mode!r}")
+    if mode in ("kd-student-bc", "kd-student-control"):
+        roles = ("student", "bc" if mode == "kd-student-bc" else "control")
+        return {"white": roles, "black": roles[::-1]}, "student_color"
+    raise ValueError(
+        f"mode must be 'heads8', 'bc4-policy', 'kd-student-bc' or 'kd-student-control', got {mode!r}"
+    )
 
 
 def _finish(game, cap, root, ledger, mode="heads8"):
@@ -131,11 +136,17 @@ def _finish(game, cap, root, ledger, mode="heads8"):
     game_id = f"{opening.number:03d}-{color}"
     relative = f"games/{game_id}.pgn"
     pgn = chess.pgn.Game.from_board(board)
+    if mode == "heads8":
+        budget_tags = {"TopK": str(_TOP_K)}
+    elif mode == "bc4-policy":
+        budget_tags = {"LookaheadK": "4", "PolicyK": "1"}
+    else:
+        budget_tags = {"PolicyK": "1", "ChildNodes": "0"}
     pgn.headers.update(
         Event="Offchess paired arena", Round=f"{opening.number}.{1 if color == 'white' else 2}",
         White=white, Black=black, Result=result, OpeningID=str(opening.pair_id),
         ECO=opening.eco or "?", Opening=opening.name or "?",
-        **({"TopK": str(_TOP_K)} if mode == "heads8" else {"LookaheadK": "4", "PolicyK": "1"}),
+        **budget_tags,
         OpeningPlies=str(opening.board.ply()), ExtraPlies=str(extra), PlyCap=str(cap),
         Termination="unterminated" if outcome is None else "normal", TerminationCause=cause,
     )
@@ -169,12 +180,16 @@ def _play_group(ranker, games, cap, root, ledger, mode="heads8"):
             if not batch:
                 continue
             boards = [game.board.copy(stack=True) for game in batch]
-            rows = (ranker.pick(boards, role) if mode == "bc4-policy"
-                    else ranker.analyse(boards, k=_TOP_K, roles=(role,)))
+            if mode == "heads8":
+                rows = ranker.analyse(boards, k=_TOP_K, roles=(role,))
+            else:
+                rows = ranker.pick(boards, role)
+                if mode != "bc4-policy":
+                    rows = tuple(rows)
             if len(rows) != len(batch):
                 raise ValueError(f"{role}: expected {len(batch)} rows, got {len(rows)}")
             for game, row in zip(batch, rows):
-                _push(game.board, row if mode == "bc4-policy" else choose(row, role, _TOP_K))
+                _push(game.board, choose(row, role, _TOP_K) if mode == "heads8" else row)
                 if not _finish(game, cap, root, ledger, mode=mode):
                     live.append(game)
 
@@ -257,6 +272,18 @@ def _report(lines, records, cap, group_size, formal, mode="heads8"):
             score="lookahead4 W/D/L = 1/0.5/0. Complete-pair score is mean pair points divided by two.",
         )
         methods["bootstrap"]["ci"] += " for the mean lookahead4 score over complete pairs"
+    elif color_key == "student_color":
+        challenger, reference = players["white"]
+        methods = report["methods"]
+        methods.update(
+            k=1,
+            search=(f"{challenger} vs {reference}: both use raw root-only policy. "
+                    "Each plays its own top legal move from one root evaluation per move; "
+                    "no child nodes are evaluated."),
+            score=(f"{challenger} W/D/L = 1/0.5/0. "
+                   "Complete-pair score is mean pair points divided by two."),
+        )
+        methods["bootstrap"]["ci"] += f" for the mean {challenger} score over complete pairs"
     return report
 
 
