@@ -1,0 +1,61 @@
+{
+  "counts": {
+    "eligible": 1042,
+    "eligible_by_family": {
+      "A": 135,
+      "B": 211,
+      "C": 445,
+      "D": 160,
+      "E": 91
+    },
+    "omitted": 18,
+    "selected": 1024
+  },
+  "input_sha256": {
+    "a.tsv": "89d1f07798f287e0986ef414f3d1d5571c87c4a826539107fcabbf523cd57a4f",
+    "b.tsv": "b42bf90d8fe64b6065dd27672fbabe64c824e5788db40eb10298b5cb07673d77",
+    "c.tsv": "d41692f727f1b89d11a0b7e375d2caccb060d303062ead77eaa719981dfdf000",
+    "d.tsv": "e8d95a2e716190a09de58db59ad4a02ae04147aced0428f1c41ed1ffe45f2653",
+    "e.tsv": "cf17da5b112a8f365e972ea6e2622e92265ccd0916b0d3553abda0022b1ba364"
+  },
+  "omitted_fen4": [
+    "r1b1k1nr/pppp1ppp/2n2q2/2bNp3/2B1P1Q1/8/PPPP1PPP/R1B1K1NR b KQkq -",
+    "r1bqk1nr/1ppp1ppp/p1n5/2b1p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq -",
+    "r1bqk1nr/pp1nbppp/2pp4/4P3/2B1P3/5N2/PPP2PPP/RNBQ1RK1 b kq -",
+    "r1bqkb1r/2p2ppp/p1np1n2/1p2p3/4P3/1B3N2/PPPP1PPP/RNBQ1RK1 w kq -",
+    "r1bqkb1r/2pp1ppp/p1n5/1p2N3/B2Pn3/8/PPP2PPP/RNBQ1RK1 b kq -",
+    "r1bqkb1r/p1p2ppp/2n2n2/1p1Pp1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq -",
+    "r1bqkb1r/pp1ppppp/1nn5/2p1P3/8/1BP2N2/PP1P1PPP/RNBQK2R b KQkq -",
+    "r1bqkbnr/2pp1ppp/p1n5/1p2p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq -",
+    "rn1qkb1r/pbpp1ppp/1p2pn2/8/2P1P3/2NB1N2/PP1P1PPP/R1BQK2R b KQkq -",
+    "rnb1k1nr/pp1ppp1p/6p1/q1P5/4P3/2P5/P1P2PPP/R1BQKBNR w KQkq -",
+    "rnb1kbnr/ppp4p/3p1qp1/8/2NPp3/8/PPP1QPPP/RNB1KB1R b KQkq -",
+    "rnbq1rk1/ppp2ppp/3bpn2/3p4/2PP4/P1N1P3/1P2NPPP/R1BQKB1R w KQ -",
+    "rnbqk1nr/ppp2ppp/8/4P3/1bP5/4p3/PP1B1PPP/RN1QKBNR w KQkq -",
+    "rnbqkb1r/3ppppp/5n2/1NpP4/1p2P3/8/PP3PPP/R1BQKBNR b KQkq -",
+    "rnbqkb1r/pp2pp1p/5np1/3p4/2PP4/2N5/PP3PPP/R1BQKBNR w KQkq -",
+    "rnbqkb1r/ppp2ppp/4pn2/8/3P4/2N2N2/PPP3PP/R1BQKB1R w KQkq -",
+    "rnbqkbnr/1p1p1ppp/p7/4p3/3NP3/8/PPP2PPP/RNBQKB1R w KQkq -",
+    "rnbqkbnr/pp3ppp/8/2pp4/3PP3/2N5/PP3PPP/R1BQKBNR b KQkq -"
+  ],
+  "openings_sha256": "95bd82da21be93804f57fd1e4aee39fbef03f179ed26167ed767aac824486260",
+  "past_sha256": {
+    "bc-rank4-policy-v1/openings.json": "c586b0b6e29419c8c64866538cc73a510598b45946c6303fb0aee68473936c1f",
+    "distill-rank4-200k-v1/openings.json": "6c7c1aa32da87cf819092b7ff3a79eb32f5cd8259d87b9be8cc8e31f8bec9988",
+    "rankprobe-v1/openings.json": "e5d609bf36f39004400ea6b271477b75a0aa764630c014b8a732559cf43f882d"
+  },
+  "quotas": {
+    "A": 133,
+    "B": 207,
+    "C": 437,
+    "D": 157,
+    "E": 90
+  },
+  "seed": "KD4R-book-v1",
+  "source": {
+    "manifest": "ops/benchmarks/rankprobe-sources.json#/openings",
+    "published_utc": "2025-11-26T18:08:06Z",
+    "repo": "https://github.com/lichess-org/chess-openings",
+    "revision": "8f294609fdf37e032b818efac7a8bb1876f81b97"
+  }
+}
