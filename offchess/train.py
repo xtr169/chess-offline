@@ -46,7 +46,8 @@ FORMAT = 'offchess.training.v1'
 STAGES = ('bc', 'td', 'awr', 'distill')
 SMALL = {'d': 64, 'layers': 2, 'heads': 4, 'dropout': 0.1}
 DEFAULTS = {'seed': 0, 'batch_size': 32, 'lr': 0.0003, 'weight_decay': 0.01,
-            'tau': 0.7, 'ema_decay': 0.99, 'td_outcome_weight': 0.0, 'beta': 1.0, 'cap': 20.0,
+            'tau': 0.7, 'ema_decay': 0.99, 'td_outcome_weight': 0.0, 'td_freeze_backbone': False,
+            'beta': 1.0, 'cap': 20.0,
             'top_k': 8, 'temperature': 0.5, 'child_batch_size': 64, 'target_elo': None}
 
 
@@ -97,6 +98,8 @@ def _parser():
                 cmd.add_argument('--ema-decay', type=float)
                 cmd.add_argument('--td-outcome-weight', type=float,
                                  help='scalar outcome MSE weight for trusted nonterminal rows (default: 0)')
+                cmd.add_argument('--td-freeze-backbone', action=argparse.BooleanOptionalAction, default=None,
+                                 help='train only the WDL and value residual heads')
             if mode == 'awr':
                 cmd.add_argument('--beta', type=float)
                 cmd.add_argument('--cap', type=float)
@@ -140,6 +143,10 @@ def _settings(args, saved):
         if saved is not None:
             if key == 'td_outcome_weight':
                 default = saved['settings'].get(key, 0.0)
+            elif key == 'td_freeze_backbone':
+                default = saved['settings'].get(key, default)
+                if not isinstance(default, bool):
+                    raise ValueError(f'Saved {key} must be a boolean')
             else:
                 default = saved['settings'][key]
             if supplied is not None and supplied != default:
@@ -458,7 +465,12 @@ def _train(args, device, amp):
     online = _network(config, weights, device).train()
     del weights
     ema = _freeze(copy.deepcopy(online)) if args.mode == 'td' else None
-    optimizer = torch.optim.AdamW(online.parameters(), lr=settings['lr'], weight_decay=settings['weight_decay'])
+    if args.mode == 'td' and settings['td_freeze_backbone']:
+        online.requires_grad_(False)
+        online.wdl_head.requires_grad_(True)
+        online.value_residual.requires_grad_(True)
+    trainable = (param for param in online.parameters() if param.requires_grad)
+    optimizer = torch.optim.AdamW(trainable, lr=settings['lr'], weight_decay=settings['weight_decay'])
     rng = None
     if saved is not None:
         optimizer.load_state_dict(saved['optimizer'])
