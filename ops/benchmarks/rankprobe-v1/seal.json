@@ -1,0 +1,75 @@
+{
+  "counts": {
+    "openings": 64,
+    "openings_by_eco_family": {
+      "A": 13,
+      "B": 13,
+      "C": 13,
+      "D": 13,
+      "E": 12
+    },
+    "puzzles": 1024,
+    "puzzles_by_kind_color": {
+      "mate1": {
+        "black": 128,
+        "white": 128
+      },
+      "mate2": {
+        "black": 128,
+        "white": 128
+      },
+      "other": {
+        "black": 256,
+        "white": 256
+      }
+    }
+  },
+  "hash_algorithm": "sha256",
+  "inputs": [
+    {
+      "file": "exclude-check.csv",
+      "role": "exclude_csv",
+      "sha256": "0268201eefc8ee0b12a4acb995fee8c910a4b7ba00f40ba9fb2a3e8135b132fa"
+    },
+    {
+      "file": "exclude-tune.csv",
+      "role": "exclude_csv",
+      "sha256": "a888b6f95248c57506bb4341674d5235b6b853b3bfec445aac5b1270ee3211b2"
+    },
+    {
+      "file": "a.tsv",
+      "role": "openings_tsv",
+      "sha256": "89d1f07798f287e0986ef414f3d1d5571c87c4a826539107fcabbf523cd57a4f"
+    },
+    {
+      "file": "b.tsv",
+      "role": "openings_tsv",
+      "sha256": "b42bf90d8fe64b6065dd27672fbabe64c824e5788db40eb10298b5cb07673d77"
+    },
+    {
+      "file": "c.tsv",
+      "role": "openings_tsv",
+      "sha256": "d41692f727f1b89d11a0b7e375d2caccb060d303062ead77eaa719981dfdf000"
+    },
+    {
+      "file": "d.tsv",
+      "role": "openings_tsv",
+      "sha256": "e8d95a2e716190a09de58db59ad4a02ae04147aced0428f1c41ed1ffe45f2653"
+    },
+    {
+      "file": "e.tsv",
+      "role": "openings_tsv",
+      "sha256": "cf17da5b112a8f365e972ea6e2622e92265ccd0916b0d3553abda0022b1ba364"
+    },
+    {
+      "file": "historical-puzzles.jsonl",
+      "role": "puzzles_jsonl",
+      "sha256": "230fdbeed2f88d585c8fcc5aa2862c7778c76f068c7fc6d3495a70f944748c21"
+    }
+  ],
+  "outputs": {
+    "openings.json": "e5d609bf36f39004400ea6b271477b75a0aa764630c014b8a732559cf43f882d",
+    "puzzles.json": "53f6db358271fc2b9885c5e17ef08ae66f97697ffe414cea36a89bf0f7bf901d"
+  },
+  "seed": "offchess-rank-v1"
+}

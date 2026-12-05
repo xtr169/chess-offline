@@ -1,0 +1,39 @@
+{
+  "license": "CC0-1.0, Lichess puzzles and opening definitions",
+  "openings": {
+    "published_utc": "2025-11-26T18:08:06Z",
+    "repo": "https://github.com/lichess-org/chess-openings",
+    "revision": "8f294609fdf37e032b818efac7a8bb1876f81b97",
+    "sha256": {
+      "a.tsv": "89d1f07798f287e0986ef414f3d1d5571c87c4a826539107fcabbf523cd57a4f",
+      "b.tsv": "b42bf90d8fe64b6065dd27672fbabe64c824e5788db40eb10298b5cb07673d77",
+      "c.tsv": "d41692f727f1b89d11a0b7e375d2caccb060d303062ead77eaa719981dfdf000",
+      "d.tsv": "e8d95a2e716190a09de58db59ad4a02ae04147aced0428f1c41ed1ffe45f2653",
+      "e.tsv": "cf17da5b112a8f365e972ea6e2622e92265ccd0916b0d3553abda0022b1ba364"
+    }
+  },
+  "puzzles": {
+    "actual_range_sha256": "6564f1125c91a33a32ed02fbc80700453239b8e4812b7ec16ea1d628400a84fe",
+    "downloaded_inclusive_byte_range": [
+      281224436,
+      292245199
+    ],
+    "extracted_jsonl_sha256": "230fdbeed2f88d585c8fcc5aa2862c7778c76f068c7fc6d3495a70f944748c21",
+    "file": "data/train-00000-of-00003.parquet",
+    "previous_bc_panels_excluded": {
+      "exclude-check.csv": "0268201eefc8ee0b12a4acb995fee8c910a4b7ba00f40ba9fb2a3e8135b132fa",
+      "exclude-tune.csv": "a888b6f95248c57506bb4341674d5235b6b853b3bfec445aac5b1270ee3211b2"
+    },
+    "published_file_bytes": 292245200,
+    "published_full_lfs_sha256": "a759851c458c5234948c529e7e6995f483a4fd5695c40313714444ac15cd44f4",
+    "published_utc": "2026-09-23T20:24:17Z",
+    "repo": "https://huggingface.co/datasets/Lichess/chess-puzzles",
+    "revision": "5dc959d3f4e3413d1fe5b19a09ba6e595c5ed5c1",
+    "row_group_index_zero_based": 4,
+    "row_range_half_open": [
+      1959796,
+      2033651
+    ],
+    "rows": 73855
+  }
+}
